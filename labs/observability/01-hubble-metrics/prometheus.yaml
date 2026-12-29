@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: prometheus, namespace: monitoring}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: ckne-prometheus}
+rules: [{apiGroups: [""], resources: [pods, nodes, services, endpoints], verbs: [get, list, watch]}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: ckne-prometheus}
+subjects: [{kind: ServiceAccount, name: prometheus, namespace: monitoring}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: ckne-prometheus}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: prometheus, namespace: monitoring}
+data:
+  prometheus.yml: |
+    global: {scrape_interval: 5s}
+    scrape_configs:
+    - job_name: hubble
+      kubernetes_sd_configs: [{role: node}]
+      relabel_configs:
+      - source_labels: [__meta_kubernetes_node_address_InternalIP]
+        target_label: __address__
+        replacement: $1:9965
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prometheus, namespace: monitoring}
+spec:
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata: {labels: {app: prometheus}}
+    spec:
+      serviceAccountName: prometheus
+      containers:
+      - name: prometheus
+        image: quay.io/prometheus/prometheus:PROM_VERSION
+        args: [--config.file=/etc/prometheus/prometheus.yml]
+        ports: [{containerPort: 9090}]
+        volumeMounts: [{name: c, mountPath: /etc/prometheus}]
+      volumes: [{name: c, configMap: {name: prometheus}}]

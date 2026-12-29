@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: echo, namespace: trace, labels: {app: echo}}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: c
+    image: python:3.13-alpine
+    command: [python, -uc]
+    args:
+    - |
+      import http.server
+      class H(http.server.BaseHTTPRequestHandler):
+          def do_GET(s):
+              b = "".join(f"{k}: {v}\n" for k, v in s.headers.items()).encode()
+              s.send_response(200); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b)
+      http.server.ThreadingHTTPServer(("", 80), H).serve_forever()
+---
+apiVersion: v1
+kind: Service
+metadata: {name: echo, namespace: trace}
+spec: {selector: {app: echo}, ports: [{name: http, port: 80}]}

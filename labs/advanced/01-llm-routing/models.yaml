@@ -1,0 +1,82 @@
+# Simulated vLLM model servers (no GPU) and the Endpoint Picker (EPP).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: model-server}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: model-server}}
+  template:
+    metadata: {labels: {app: model-server}}
+    spec:
+      containers:
+      - name: sim
+        image: ghcr.io/llm-d/llm-d-inference-sim:v0.7.1
+        args: [--model, meta-llama/Llama-3.1-8B-Instruct, --port, "8000", --max-loras, "2", --lora-modules, '{"name": "reviews-1"}']
+        env:
+        - {name: POD_NAME, valueFrom: {fieldRef: {fieldPath: metadata.name}}}
+        - {name: NAMESPACE, valueFrom: {fieldRef: {fieldPath: metadata.namespace}}}
+        - {name: POD_IP, valueFrom: {fieldRef: {fieldPath: status.podIP}}}
+        ports: [{containerPort: 8000}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: epp-config}
+data:
+  default-plugins.yaml: |
+    apiVersion: inference.networking.x-k8s.io/v1alpha1
+    kind: EndpointPickerConfig
+    plugins:
+    - type: queue-scorer
+    - type: kv-cache-utilization-scorer
+    - type: prefix-cache-scorer
+    schedulingProfiles:
+    - name: default
+      plugins:
+      - {pluginRef: queue-scorer, weight: 2}
+      - {pluginRef: kv-cache-utilization-scorer, weight: 2}
+      - {pluginRef: prefix-cache-scorer, weight: 3}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: epp}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: epp}}
+  template:
+    metadata: {labels: {app: epp}}
+    spec:
+      containers:
+      - name: epp
+        image: registry.k8s.io/gateway-api-inference-extension/epp:v1.5.0
+        args: [--pool-name, models, --pool-namespace, llm, --v, "2", --zap-encoder, json, --config-file, /config/default-plugins.yaml]
+        ports: [{containerPort: 9002}, {containerPort: 9003}]
+        readinessProbe: {grpc: {port: 9003, service: inference-extension}, periodSeconds: 5}
+        volumeMounts: [{name: config, mountPath: /config}]
+      volumes: [{name: config, configMap: {name: epp-config}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: epp}
+spec:
+  selector: {app: epp}
+  ports: [{port: 9002, appProtocol: http2}]
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata: {name: epp-tls}
+spec:
+  host: epp
+  trafficPolicy: {tls: {mode: SIMPLE, insecureSkipVerify: true}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: epp}
+rules:
+- {apiGroups: [inference.networking.k8s.io, inference.networking.x-k8s.io], resources: ["*"], verbs: [get, list, watch]}
+- {apiGroups: [""], resources: [pods], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: epp}
+subjects: [{kind: ServiceAccount, name: default, namespace: llm}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: epp}

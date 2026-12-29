@@ -1,0 +1,8 @@
+bin/
+.kubeconfig*
+.superpowers/
+.state/
+.cache/
+CKNE-study-book.html
+CKNE-study-book.pdf
+pdf/
