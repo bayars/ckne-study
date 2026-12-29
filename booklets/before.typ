@@ -1,0 +1,1 @@
+#set par(justify: false)

@@ -19,7 +19,7 @@ A lab name can be shortened to any unique part. One lab is active at a time; `up
 Switching between lab families rebuilds the cluster, which takes a few minutes while images download.
 
 ## Contents
-- `booklets/` the study book: introduction, one chapter per exam domain, then appendices (troubleshooting playbook, YAML from memory, self-test, ztunnel tracing deep dive). `./booklets/build.sh` builds it as `CKNE-study-book.html`, `CKNE-study-book.pdf` and one PDF per chapter in `pdf/` (needs pandoc, and Chrome for the PDFs)
+- `booklets/` the study book: introduction, one chapter per exam domain, then appendices (troubleshooting playbook, YAML from memory, self-test, ztunnel tracing deep dive). `./booklets/build.sh` turns it into `CKNE-study-book.pdf` and one PDF per chapter in `pdf/` (needs pandoc 3.1.7+ and typst, in `bin/` or on PATH)
 - `labs/` 27 labs: task, check, solution
 - `mocks/` two 120-minute exams, scored, pass mark 67
 - `STUDY-PLAN.md`, `RESOURCES.md`, `COVERAGE.md`

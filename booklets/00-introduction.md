@@ -8,7 +8,7 @@ So this book spends little time on how to create objects and most of it on **wha
 
 ## The exam in one page
 
-| | |
+| Item | Detail |
 |---|---|
 | Format | performance based, 15 to 20 tasks, 2 hours |
 | Pass mark | 67% |

@@ -30,20 +30,20 @@ Note the division: the **plugin** runs once when a pod is created; the **agent**
 ### What happens when a pod starts
 
 ```
- scheduler      kubelet           containerd                CNI plugin           CNI agent
-    |  bind pod    |                   |                        |                    |
-    |------------->|  RunPodSandbox    |                        |                    |
-    |              |------------------>| create netns           |                    |
-    |              |                   | ADD (JSON on stdin)    |                    |
-    |              |                   |----------------------->| get IP (IPAM)      |
-    |              |                   |                        | veth pair, routes  |
-    |              |                   |                        |------------------->| new endpoint:
-    |              |                   |<-----------------------|  result: IP        |  identity, policy,
-    |              |<------------------|                        |                    |  forwarding
-    |              | start app containers; status.podIP is set
+ kubelet              containerd                CNI plugin             CNI agent
+    |  RunPodSandbox       |                        |                      |
+    |--------------------->|  create netns          |                      |
+    |                      |  ADD (JSON on stdin)   |                      |
+    |                      |----------------------->|  get IP (IPAM)       |
+    |                      |                        |  veth pair, routes   |
+    |                      |                        |--------------------->|  new endpoint:
+    |                      |      result: pod IP    |                      |  identity, policy,
+    |                      |<-----------------------|                      |  forwarding
+    |<---------------------|                        |                      |
+    |  start app containers, set status.podIP
 ```
 
-This picture is a troubleshooting tool. A pod stuck in `ContainerCreating` with a `FailedCreatePodSandBox` event failed somewhere between `RunPodSandbox` and the result. A node that is `NotReady` with `container runtime network not ready` has no configuration for containerd to use at all.
+Before this, the scheduler has bound the pod to the node. This picture is a troubleshooting tool. A pod stuck in `ContainerCreating` with a `FailedCreatePodSandBox` event failed somewhere between `RunPodSandbox` and the result. A node that is `NotReady` with `container runtime network not ready` has no configuration for containerd to use at all.
 
 ### What it looks like on a node
 
