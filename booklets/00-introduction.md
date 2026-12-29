@@ -1,5 +1,7 @@
 # Introduction: how to think about cluster networking
 
+> Unofficial study material, not affiliated with or endorsed by the CNCF or The Linux Foundation. It is written from public documentation and the public curriculum and contains no exam questions.
+
 ## Who this book is for
 
 You have passed CKA and CKS. You can create a Deployment, expose it and write a NetworkPolicy. CKNE asks a different question: when traffic does **not** flow, or must flow in a particular way, do you know which component is responsible and how to change its behaviour?

@@ -1,6 +1,13 @@
-# CKNE prep
+# Study book and labs for the CKNE exam
 
-Local, disposable labs for the Certified Kubernetes Network Engineer exam, plus booklets and mocks.
+Free, hands-on preparation for the [Certified Kubernetes Network Engineer (CKNE)](https://www.cncf.io/training/certification/ckne/) exam, runnable on one laptop:
+
+- **[Study book (PDF)](CKNE-study-book.pdf)**: all five curriculum domains, with packet walkthroughs and output from real clusters
+- **27 labs** with automatic PASS/FAIL checks, on throwaway kind clusters (Cilium, Istio ambient, Calico, Multus, Gateway API)
+- **Two scored mock exams**
+- [Coverage map](COVERAGE.md) from every curriculum bullet to a section and a lab
+
+> **Unofficial.** Not affiliated with or endorsed by the CNCF or The Linux Foundation. Everything here is written from public documentation and the [public curriculum](https://github.com/cncf/curriculum); it contains no exam questions. Please do not send any: contributions that repeat or reconstruct exam content will be rejected.
 
 ## Start
 Needs Docker, kind 0.33+, kubectl 1.37, Helm, jq.
@@ -31,6 +38,9 @@ Switching between lab families rebuilds the cluster, which takes a few minutes w
   from a host that has it on, Cilium's L7 and DNS proxy silently drop traffic. Your host is not changed.
 
 - Charts and manifests are saved in `.cache/` after the first download.
+
+## Trademarks
+Kubernetes, CNCF and CKNE are trademarks of The Linux Foundation, used here only to say what the material is about.
 
 ## Self-tests
 `tests/runner.sh` (no cluster), `tests/coverage.sh`, `tests/lab-cycle.sh <lab>` (check fails, solve, passes, reset).
