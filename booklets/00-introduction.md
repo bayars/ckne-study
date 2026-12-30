@@ -1,6 +1,8 @@
 # Introduction: how to think about cluster networking
 
 > Unofficial study material, not affiliated with or endorsed by the CNCF or The Linux Foundation. It is written from public documentation and the public curriculum and contains no exam questions.
+>
+> Copyright 2026 Safa Bayar, licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
 ## Who this book is for
 

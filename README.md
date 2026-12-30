@@ -39,6 +39,9 @@ Switching between lab families rebuilds the cluster, which takes a few minutes w
 
 - Charts and manifests are saved in `.cache/` after the first download.
 
+## License
+Copyright 2026 Safa Bayar. The whole project, text and code, is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE): use and adapt it, including commercially, as long as you credit the source and say what you changed. Third-party software it downloads keeps its own license.
+
 ## Trademarks
 Kubernetes, CNCF and CKNE are trademarks of The Linux Foundation, used here only to say what the material is about.
 
