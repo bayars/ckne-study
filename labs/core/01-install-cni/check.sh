@@ -1,6 +1,7 @@
 source "$ROOT/lib/assert.sh"
 ready() { [ "$(kubectl get nodes --no-headers | grep -cw Ready)" -eq 2 ]; }
-cidr() { kubectl get ippools.crd.projectcalico.org -o jsonpath='{range .items[*]}{.spec.cidr} {.spec.vxlanMode}{"\n"}{end}' | grep -qx '10.244.0.0/16 Always'; }
+pools() { kubectl get ippools.crd.projectcalico.org -o jsonpath='{range .items[*]}{.spec.cidr} {.spec.vxlanMode}{"\n"}{end}' 2>/dev/null; }
+cidr() { pools | grep -qx '10.244.0.0/16 Always'; }
 cross() {
   kubectl apply -f - >/dev/null <<'EOF'
 apiVersion: v1
@@ -24,6 +25,7 @@ EOF
   [[ $ip == 10.244.* ]] && kubectl exec ck-client -- curl -sf -m 3 "http://$ip" >/dev/null
 }
 expect_ok "both nodes Ready" ready
-expect_ok "IP pool is 10.244.0.0/16 with VXLAN" cidr
+expect_ok "IP pool is 10.244.0.0/16 with VXLAN mode Always" cidr
+cidr || echo "        found (cidr, vxlanMode): $(pools | paste -sd';' -)    Always = encapsulation VXLAN; CrossSubnet = VXLANCrossSubnet"
 if ready; then expect_ok "cross-node pod traffic with a pool address" cross; else _report 1 "cross-node pod traffic with a pool address"; fi
 finish

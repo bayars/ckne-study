@@ -1,7 +1,7 @@
 # install_calico (needs lib/cluster.sh for retry): Tigera operator + one IP pool matching the cluster pod CIDR.
 install_calico() {
-  retry kubectl apply --server-side -f "$(manifest "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/operator-crds.yaml")" >/dev/null || return 1
-  retry kubectl apply --server-side -f "$(manifest "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/tigera-operator.yaml")" >/dev/null
+  retry kubectl apply --server-side --force-conflicts -f "$(manifest "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/operator-crds.yaml")" >/dev/null || return 1
+  retry kubectl apply --server-side --force-conflicts -f "$(manifest "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/tigera-operator.yaml")" >/dev/null
   kubectl apply -f - <<'EOF'
 apiVersion: operator.tigera.io/v1
 kind: Installation

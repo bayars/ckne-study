@@ -17,7 +17,8 @@ Needs Docker, kind 0.33+, kubectl 1.37, Helm, jq.
 ./lab.sh up security/01      # creates the cluster if needed, prints the task
 export KUBECONFIG=$PWD/.kubeconfig
 ./lab.sh check security/01   # PASS/FAIL per requirement
-./lab.sh solve security/01   # or read labs/security/01-netpol-broken/solution.sh
+./lab.sh solve security/01   # apply the solution, then explain what changed, why, and how to avoid it
+./lab.sh explain security/01 # read the explanation without applying anything
 ./lab.sh reset security/01
 ./lab.sh down                # delete the cluster and free the memory
 ```
@@ -27,7 +28,7 @@ Switching between lab families rebuilds the cluster, which takes a few minutes w
 
 ## Contents
 - `booklets/` the study book: introduction, one chapter per exam domain, then appendices (troubleshooting playbook, YAML from memory, self-test, ztunnel tracing deep dive). `./booklets/build.sh` turns it into `CKNE-study-book.pdf` and one PDF per chapter in `pdf/` (needs pandoc 3.1.7+ and typst, in `bin/` or on PATH)
-- `labs/` 27 labs: task, check, solution
+- `labs/` 27 labs: task, check, solution, explanation
 - `mocks/` two 120-minute exams, scored, pass mark 67
 - `STUDY-PLAN.md`, `RESOURCES.md`, `COVERAGE.md`
 

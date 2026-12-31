@@ -60,4 +60,13 @@ m() { env PATH="$tmp/dl:$PATH" CKNE_CACHE="$tmp/cache" bash -c 'source lib/cache
 t "manifest returns a local file" test "$(cat "$(m)")" = data
 m >/dev/null; t "manifest downloads once" test "$(wc -l < "$tmp/curls")" -eq 1
 t "helpers reach child scripts" env CKNE_CACHE="$tmp/cache" bash -c 'source lib/cache.sh; bash -c "type chart manifest >/dev/null"'
+# every lab explains its solution, and solve prints it (run from a copy, so no real cluster is reachable)
+explained() { local e d bad=0; for e in labs/*/*/lab.env mocks/*/lab.env; do d=${e%/lab.env}; case $d in */zz-*) continue;; esac
+  grep -q '^\*\*Change' "$d/explain.md" 2>/dev/null && grep -q '^\*\*Why' "$d/explain.md" && grep -q '^\*\*Avoid' "$d/explain.md" || { echo "no explanation: $d"; bad=1; }; done; return $bad; }
+t "every lab has change, why and prevention notes" explained
+copy="$tmp/copy"; mkdir -p "$copy/labs/core" "$tmp/noop" "$copy/state"; cp -r lab.sh lib versions.env "$copy/"; cp -r labs/core/04-pod-connectivity "$copy/labs/core/"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/noop/kubectl"; chmod +x "$tmp/noop/kubectl"; echo core/04-pod-connectivity > "$copy/state/active"
+lab() { env PATH="$tmp/noop:$PATH" CKNE_STATE="$copy/state" bash "$copy/lab.sh" "$@"; }
+t "solve prints the explanation" bash -c "$(declare -f lab); tmp='$tmp' copy='$copy'; lab solve core/04 | grep -q '^\*\*Why'"
+t "explain prints it without applying anything" bash -c "$(declare -f lab); tmp='$tmp' copy='$copy'; rm '$copy/state/active'; lab explain core/04 | grep -q '^\*\*Why'"
 echo "runner tests: $pass passed, $fail failed"; [ $fail -eq 0 ]

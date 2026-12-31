@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CKNE lab runner: ./lab.sh list|up|check|solve|reset|task|down [lab]
+# CKNE lab runner: ./lab.sh list|up|check|solve|explain|reset|task|down [lab]
 set -uo pipefail
 export ROOT; ROOT=$(cd "$(dirname "$0")" && pwd)
 export KUBECONFIG="$ROOT/.kubeconfig"
@@ -31,7 +31,7 @@ cmd=${1:-}; [ -n "$cmd" ] || usage
 case $cmd in
   list) all_labs ;;
   down) delete_cluster; cache_stop ;;
-  up|check|solve|reset|task)
+  up|check|solve|reset|task|explain)
     [ -n "${2:-}" ] || usage
     lab=$(resolve "$2") || exit 2; dir=$(lab_dir "$lab")
     source "$dir/lab.env"
@@ -52,8 +52,13 @@ case $cmd in
       task) cat "$dir/task.md" ;;
       check|solve)
         [ "$(cat "$STATE/active" 2>/dev/null)" = "$lab" ] || { echo "run './lab.sh up $lab' first" >&2; exit 1; }
-        f=check.sh; [ $cmd = solve ] && f=solution.sh
-        cd "$dir" && exec bash "$f" ;;
+        cd "$dir" || exit 1
+        [ $cmd = check ] && exec bash check.sh
+        rc=0; bash solution.sh || rc=$?
+        echo; cat explain.md
+        [ $rc -eq 0 ] || echo "solve stopped with errors (exit $rc); see the messages above" >&2
+        exit $rc ;;
+      explain) cat "$dir/explain.md" ;;
     esac ;;
   *) usage ;;
 esac
